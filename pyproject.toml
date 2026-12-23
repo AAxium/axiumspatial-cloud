@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=75.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "axium-cloud"
+version = "0.1.0"
+description = "HTTP API Service & Web Sandbox for Headless Blender/MuJoCo Verification and xAI Grok Self-Healing"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.10"
+authors = [
+    { name = "Axium Spatial Systems", email = "yaozhe@axiumspatial.com" }
+]
+dependencies = [
+    "simheal @ git+https://github.com/AAxium/simheal.git",
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.30.0",
+    "openai>=1.50.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "httpx>=0.27.0",
+]
+
+[project.scripts]
+axium-cloud = "axium_cloud.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
