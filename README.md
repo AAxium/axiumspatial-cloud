@@ -1,6 +1,6 @@
 # Axium Spatial Cloud (`axium-cloud`)
 
-[![Website](https://img.shields.io/badge/Portal-axiumspatial.com-38bdf8.svg)](https://axiumspatial.com)
+[![Portal](https://img.shields.io/badge/Portal-cloud.axiumspatial.com-38bdf8.svg)](https://cloud.axiumspatial.com)
 [![Engine](https://img.shields.io/badge/Kernel-AAxium%2Fsimheal-10b981.svg)](https://github.com/AAxium/simheal)
 [![Inference](https://img.shields.io/badge/Reasoning-xAI_Grok_4.7-f59e0b.svg)](src/axium_cloud/grok_policy.py)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://www.apache.org/licenses/LICENSE-2.0)
