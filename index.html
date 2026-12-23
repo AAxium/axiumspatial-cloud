@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Axium Spatial — Sim-Ready 3D Physics Compilation &amp; Agentic Self-Healing Cloud</title>
+  <meta name="description" content="Axium Spatial builds cloud compilation infrastructure and Grok-powered self-healing pipelines turning procedural 3D scenes into deterministic MuJoCo MJCF and OpenUSD robotics environments." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@450;550;620;680&amp;family=JetBrains+Mono:wght@450;600&amp;display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="#" class="brand-link" id="nav-brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 16 16" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 1.8L14 5.2V10.8L8 14.2L2 10.8V5.2L8 1.8Z" />
+            <path d="M8 14.2V8M14 5.2L8 8L2 5.2" />
+          </svg>
+        </span>
+        <span>Axium Spatial</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#sandbox" id="nav-link-sandbox">Live Sandbox</a>
+        <a href="#pipeline" id="nav-link-pipeline">Cloud Architecture</a>
+        <a href="#platform" id="nav-link-platform">Open-Core</a>
+        <a href="#pricing" id="nav-link-pricing">Pricing</a>
+        <a href="https://github.com/AAxium/simheal" target="_blank" rel="noopener" id="nav-link-github">GitHub</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a class="btn btn-ghost" href="https://github.com/AAxium/simheal" target="_blank" rel="noopener" id="btn-header-oss">simheal OSS</a>
+        <button type="button" class="btn btn-primary" data-open-modal data-tier="Cloud Pro ($49/mo)" id="btn-header-api">Request Cloud API</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container hero-layout">
+        <div>
+          <span class="eyebrow-label">Spatial Simulation Infrastructure for Embodied AI</span>
+          <h1>Compile procedural 3D into verified, sim-ready physics at cloud scale.</h1>
+          <p class="hero-lead">
+            Axium Spatial pairs a deterministic four-stage <code>Blender bpy</code> + <code>MuJoCo</code> verification engine with multi-turn <strong>Grok API</strong> spatial reasoning—automatically repairing mesh topology, narrow-phase interpenetration, and jammed kinematic joints across thousands of synthetic robotics environments.
+          </p>
+
+          <div class="hero-ctas">
+            <button type="button" class="btn btn-primary btn-lg" data-open-modal data-tier="Cloud Pro ($49/mo)" id="btn-hero-trial">Start Cloud Beta</button>
+            <a href="#sandbox" class="btn btn-secondary btn-lg" id="btn-hero-sandbox">Inspect Self-Healing Demo</a>
+          </div>
+
+          <div class="metrics-strip">
+            <div class="metric-item">
+              <strong>&le; 2.0 mm</strong>
+              <span>Resting narrow-phase tolerance</span>
+            </div>
+            <div class="metric-item">
+              <strong>4 Gates</strong>
+              <span>Zero-human MuJoCo C-oracle</span>
+            </div>
+            <div class="metric-item">
+              <strong>MJCF / USD</strong>
+              <span>Deterministic articulated export</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-terminal" aria-label="Axium Cloud CLI and Grok Agent output">
+          <div class="terminal-bar">
+            <span>axium-cloud · batch self-healing worker</span>
+            <span>xAI grok-4.7</span>
+          </div>
+          <div class="terminal-body">
+<span class="tok-dim">$</span> <span class="tok-cmd">axium heal</span> --input ./kitchen_batch/ --model grok-4.7 --workers 16
+<span class="tok-dim">[00:01.2]</span> Compiled 240 parametric SceneSpecs &rarr; headless MuJoCo 3.2
+<span class="tok-fail">[GATE 1]</span> articulated_cabinet_04: mj_geomDistance = -18.4 mm (FAIL)
+<span class="tok-warn">[AGENT]</span>  grok-4.7 synthesized 3 kinematic patches (hinge pivot + slide axis)
+<span class="tok-pass">[GATE 2]</span> 2.0s gravity + 5N impulse settled (E_k = 0.19 mJ, tilt 0.04&deg;)
+<span class="tok-pass">[GATE 3]</span> Actuator sweep 100% (-95&deg;) &middot; 2.5D A* clearance 0.54 m
+<span class="tok-pass">[READY]</span>  240 / 240 scenes verified (Rubric 1.00) &rarr; s3://sim2real-mjcf/
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Live Product Sandbox -->
+    <section id="sandbox" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow-label">Interactive Product Sandbox</span>
+          <h2>Inspect multi-turn physical self-healing in real time.</h2>
+          <p>
+            Select a broken procedural workcell below and trigger the closed-loop repair trajectory. Watch coordinate-level <code>MuJoCo</code> violation telemetry guide iterative <code>grok-4.7</code> JSON patches until every physical gate reaches <code>1.00</code>.
+          </p>
+        </div>
+
+        <div class="sandbox-shell">
+          <div class="sandbox-toolbar">
+            <div class="task-tabs" role="tablist" aria-label="Benchmark tasks">
+              <button type="button" class="task-tab active" data-task="articulated_cabinet" id="tab-cabinet">articulated_cabinet</button>
+              <button type="button" class="task-tab" data-task="overhang_workbench" id="tab-workbench">overhang_workbench</button>
+              <button type="button" class="task-tab" data-task="corridor_workcell" id="tab-corridor">corridor_workcell</button>
+            </div>
+
+            <div class="sandbox-controls">
+              <div class="iter-stepper" id="iter-stepper" aria-label="Repair iteration"></div>
+              <button type="button" class="btn btn-primary" id="btn-run-loop">Run Grok-4.7 Self-Heal</button>
+            </div>
+          </div>
+
+          <div class="sandbox-grid">
+            <div class="viewport-pane">
+              <div class="viewport-header">
+                <span class="viewport-title" id="viewport-scene-label">articulated_cabinet.scene.json</span>
+                <span class="score-readout is-fail" id="viewport-score-badge">Rubric: 0.52</span>
+              </div>
+
+              <div class="canvas-frame">
+                <canvas id="sandbox-canvas" aria-label="2.5D orthographic physics verification schematic"></canvas>
+              </div>
+
+              <div class="gate-strip" id="gate-strip"></div>
+            </div>
+
+            <div class="telemetry-pane">
+              <div>
+                <div class="pane-subhead">
+                  <span>Headless MuJoCo + Trimesh Diagnostic Telemetry</span>
+                  <span>C-Solver</span>
+                </div>
+                <pre class="code-block" id="oracle-telemetry-code"></pre>
+              </div>
+
+              <div>
+                <div class="pane-subhead">
+                  <span>Agentic Spatial Repair Policy (xAI Grok API)</span>
+                  <span>JSON Patch</span>
+                </div>
+                <pre class="code-block" id="grok-patch-code"></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Grok-Powered Cloud Inference Architecture -->
+    <section id="pipeline" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow-label">Agentic Cloud Pipeline</span>
+          <h2>High-throughput inference meets deterministic C-level physics.</h2>
+          <p>
+            Single-pass generative 3D assets fail immediately inside physics solvers. Axium Cloud runs distributed headless simulation workers paired with multi-turn reasoning and vision inference to deliver training-grade Sim2Real datasets without manual technical-artist cleanup.
+          </p>
+        </div>
+
+        <div class="pipeline-flow">
+          <div class="flow-step">
+            <span class="step-index">STAGE 01 &middot; INGEST</span>
+            <h3>Parametric SceneSpec IR</h3>
+            <p>Ingest procedural 3D scripts, URDF/CAD assemblies, or text-to-layout graphs while preserving editable kinematic joint frames and actuator limits.</p>
+          </div>
+
+          <div class="flow-step">
+            <span class="step-index">STAGE 02 &middot; VERIFY</span>
+            <h3>4-Stage Headless Oracle</h3>
+            <p>Execute <code>trimesh</code> manifold checks, <code>mj_geomDistance</code> resting contact queries, 2.0s gravity rollouts, and 2.5D volumetric A* clearance sweeps.</p>
+          </div>
+
+          <div class="flow-step">
+            <span class="step-index">STAGE 03 &middot; REASON</span>
+            <h3>Grok-4.7 Multimodal Loop</h3>
+            <p>Stream world-coordinate witness vectors and headless Blender orthographic diagnostic renders to <code>grok-4.7</code> across 3–8 self-healing turns per scene.</p>
+          </div>
+
+          <div class="flow-step">
+            <span class="step-index">STAGE 04 &middot; DELIVER</span>
+            <h3>Sim2Real Batch Export</h3>
+            <p>Emit certified, deterministic <code>MJCF</code>, <code>OpenUSD</code>, and hierarchical <code>.glb</code> asset bundles directly into reinforcement-learning pipelines.</p>
+          </div>
+        </div>
+
+        <div class="integration-banner">
+          <div>
+            <h3>Native xAI Grok API Integration Available in Open-Core</h3>
+            <p>
+              Connect your <code>XAI_API_KEY</code> directly to our open-source verification harness via <code>grok_agent_loop.py</code> to benchmark <code>grok-4.7</code> spatial self-repair locally, or scale to 50,000+ parallel environments on Axium Cloud.
+            </p>
+          </div>
+          <div>
+            <a class="btn btn-secondary" href="integrations/grok_agent_loop.py" id="btn-view-grok-script">View Grok Agent Script &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Open-Core & Enterprise Capabilities -->
+    <section id="platform" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow-label">Open-Core Architecture</span>
+          <h2>Built on our Apache-2.0 verification kernel. Scaled on Axium Cloud.</h2>
+          <p>
+            Developers audit and run the deterministic physics rubric locally with <code>simheal</code>, while robotics teams offload massive synthetic environment generation and multimodal repair to our managed cloud fleet.
+          </p>
+        </div>
+
+        <div class="pillars-grid">
+          <div class="pillar-card">
+            <span class="pillar-tag">KERNEL &middot; APACHE-2.0</span>
+            <h3>simheal Verification Engine</h3>
+            <p>Zero-human-in-the-loop grading library for Blender <code>bpy</code> and <code>MuJoCo 3.1+</code> with exact contact attribution.</p>
+            <ul class="spec-list">
+              <li>Watertight 2-manifold &amp; positive volume check</li>
+              <li>Sub-2mm narrow-phase penetration bounds</li>
+              <li>Closed-loop hinge &amp; slider actuation sweeps</li>
+            </ul>
+          </div>
+
+          <div class="pillar-card">
+            <span class="pillar-tag">CLOUD API &middot; MANAGED FLEET</span>
+            <h3>Axium Batch Synthesis API</h3>
+            <p>REST &amp; Python SDK orchestrating containerized headless Blender + MuJoCo workers with automatic LLM self-repair retries.</p>
+            <ul class="spec-list">
+              <li>Orthographic multimodal vision feedback</li>
+              <li>Domain-randomized articulated variations</li>
+              <li>CI/CD regression webhooks for robot assets</li>
+            </ul>
+          </div>
+
+          <div class="pillar-card">
+            <span class="pillar-tag">EMBODIED AI &middot; SIM2REAL</span>
+            <h3>Custom Robot Affordance Profiles</h3>
+            <p>Validate workspace traversability and manipulation reach against your exact mobile base radius and end-effector kinematics.</p>
+            <ul class="spec-list">
+              <li>Configurable EDT-inflated 2.5D A* radius</li>
+              <li>Dynamic CoM perturbation &amp; impulse tests</li>
+              <li>MuJoCo MJCF, Isaac OpenUSD &amp; URDF targets</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Commercial Pricing -->
+    <section id="pricing" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow-label">Plans &amp; Cloud Tiers</span>
+          <h2>Start locally with Open-Core. Scale environment synthesis in the cloud.</h2>
+          <p>Transparent usage-aligned tiers for independent robotics researchers, embodied AI startups, and enterprise simulation teams.</p>
+        </div>
+
+        <div class="pricing-grid">
+          <div class="price-card">
+            <div>
+              <span class="tier-name">Open-Core OSS</span>
+              <div class="tier-price">$0 <span>/ forever</span></div>
+              <p class="tier-desc">Self-hosted deterministic verification harness and benchmark suite.</p>
+              <ul class="tier-features">
+                <li><code>pip install simheal</code> (Apache-2.0)</li>
+                <li>4-stage local Trimesh + MuJoCo verifier</li>
+                <li>BYO API key (<code>XAI_API_KEY</code>) agent loop</li>
+                <li>3 built-in articulated failure-mode tasks</li>
+              </ul>
+            </div>
+            <a class="btn btn-secondary" href="https://github.com/AAxium/simheal" target="_blank" rel="noopener" id="btn-tier-oss">Install from GitHub</a>
+          </div>
+
+          <div class="price-card featured">
+            <div>
+              <span class="tier-name">Axium Cloud Pro</span>
+              <div class="tier-price">$49 <span>/ seat / mo</span></div>
+              <p class="tier-desc">Managed headless Blender + MuJoCo workers and agentic self-healing API.</p>
+              <ul class="tier-features">
+                <li>2,500 verified &amp; self-healed scene builds / mo</li>
+                <li>Managed Grok-4.7 multimodal diagnostic repair</li>
+                <li>One-click MJCF, OpenUSD &amp; GLB cloud export</li>
+                <li>Orthographic collision heatmaps &amp; audit logs</li>
+              </ul>
+            </div>
+            <button type="button" class="btn btn-primary" data-open-modal data-tier="Cloud Pro ($49/mo)" id="btn-tier-pro">Request Cloud Pro Access</button>
+          </div>
+
+          <div class="price-card">
+            <div>
+              <span class="tier-name">Robotics Enterprise</span>
+              <div class="tier-price">Custom</div>
+              <p class="tier-desc">High-volume Sim2Real dataset generation and custom embodiment gates.</p>
+              <ul class="tier-features">
+                <li>50,000+ domain-randomized articulated scenes</li>
+                <li>Custom mobile-manipulator clearance profiles</li>
+                <li>Dedicated simulation worker cluster &amp; VPC</li>
+                <li>Priority engineering support &amp; custom SLA</li>
+              </ul>
+            </div>
+            <button type="button" class="btn btn-secondary" data-open-modal data-tier="Robotics Enterprise" id="btn-tier-enterprise">Contact Engineering Sales</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h4>Axium Spatial</h4>
+          <p style="color: var(--text-secondary); max-width: 300px; margin-bottom: 12px;">
+            Cloud compilation and deterministic physics self-healing infrastructure for embodied AI and spatial engineering.
+          </p>
+          <a href="mailto:yaozhe@axiumspatial.com" style="color: var(--accent-primary); font-family: var(--font-mono); font-size: 0.82rem;">yaozhe@axiumspatial.com</a>
+        </div>
+
+        <div class="footer-col">
+          <h4>Platform</h4>
+          <ul>
+            <li><a href="#sandbox">Interactive Sandbox</a></li>
+            <li><a href="#pipeline">Cloud Architecture</a></li>
+            <li><a href="#pricing">Cloud Pricing</a></li>
+            <li><a href="#platform">Sim2Real Targets</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Developers</h4>
+          <ul>
+            <li><a href="https://github.com/AAxium/simheal" target="_blank" rel="noopener">simheal Open-Core</a></li>
+            <li><a href="integrations/grok_agent_loop.py">Grok API Agent Loop</a></li>
+            <li><a href="https://github.com/AAxium" target="_blank" rel="noopener">GitHub Organization</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Company &amp; Legal</h4>
+          <ul>
+            <li><a href="mailto:yaozhe@axiumspatial.com">Contact Founder</a></li>
+            <li><a href="privacy.html">Privacy Policy</a></li>
+            <li><a href="terms.html">Terms of Service</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 Axium Spatial Systems. All rights reserved.</span>
+        <span>Built with Headless Blender, MuJoCo &amp; xAI Grok API</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Cloud Beta / API Provisioning Modal -->
+  <div class="modal-backdrop" id="api-access-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow-label" style="margin-bottom: 6px;">Axium Cloud Private Beta</span>
+          <h3 id="modal-title">Request Cloud API &amp; Sandbox Key</h3>
+        </div>
+        <button type="button" class="modal-close" id="modal-close-btn" aria-label="Close modal">&times;</button>
+      </div>
+
+      <form id="api-access-form">
+        <div class="form-group">
+          <label for="field-email">Work Email</label>
+          <input type="email" id="field-email" class="form-control" placeholder="founder@company.com" required />
+        </div>
+
+        <div class="form-group">
+          <label for="field-company">Company or Robotics Lab</label>
+          <input type="text" id="field-company" class="form-control" placeholder="Acme Robotics Inc." required />
+        </div>
+
+        <div class="form-group">
+          <label for="field-tier">Plan Tier</label>
+          <select id="field-tier" class="form-control">
+            <option value="Cloud Pro ($49/mo)">Axium Cloud Pro ($49 / seat / mo)</option>
+            <option value="Robotics Enterprise">Robotics Enterprise (50K+ scenes)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="field-workload">Target Simulation Stack &amp; Monthly Volume</label>
+          <input type="text" id="field-workload" class="form-control" placeholder="e.g., MuJoCo / Isaac Lab, ~5,000 articulated indoor scenes/mo" required />
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 11px;" id="btn-submit-access">Provision Beta Access</button>
+        <div class="form-status" id="form-status-msg"></div>
+      </form>
+    </div>
+  </div>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>
