@@ -1,87 +1,88 @@
-/* Axium Spatial Cloud — Interactive 4-Stage Physics Self-Healing Sandbox & API Modal */
+/* Axium Spatial — Interactive 4-Stage MuJoCo Sandbox (Live FastAPI + Recorded MuJoCo Trace Fallback) */
 
 (function () {
   "use strict";
 
+  // Verbatim telemetry, scores, patches, and MJCF SHA-256 digests recorded from `simheal` + MuJoCo C-solver
   const TASKS = {
     articulated_cabinet: {
-      label: "articulated_cabinet.scene.json",
+      label: "articulated_cabinet",
       steps: [
         {
           iter: 0,
-          tag: "t = 0 · Initial Procedural Output",
+          tag: "Step 0 · Broken Procedural Output (mjcf:9034a9a90e)",
           score: "0.52",
           tier: "fail",
           gates: [
-            { name: "1. Topology", status: "FAIL (-18.4 mm)", cls: "status-err" },
-            { name: "2. Dynamics", status: "WARN (8.9 J spike)", cls: "status-mid" },
-            { name: "3. Affordance", status: "FAIL (34% sweep)", cls: "status-err" },
+            { name: "1. Topology", status: "FAIL (15.0 mm overlap)", cls: "status-err" },
+            { name: "2. Dynamics", status: "PASS (Settled)", cls: "status-ok" },
+            { name: "3. Affordance", status: "FAIL (23.4% / 0.0%)", cls: "status-err" },
             { name: "4. Rubric", status: "0.52 / 1.00", cls: "status-err" }
           ],
           telemetry: [
-            "[TOPOLOGY_GATE] mj_geomDistance('door_panel', 'cabinet_side_L') = -0.0184 m (limit <= 0.002 m)",
-            "  witness_world: [0.295, -0.210, 0.440] | normal: [-1.0, 0.0, 0.0]",
-            "[AFFORDANCE_GATE] joint 'door_hinge' stalled at -32.4 deg / -95.0 deg (34.1% range)",
-            "  cause: hinge pivot centered at local [0, 0, 0] jams leaf edge into frame",
-            "[AFFORDANCE_GATE] joint 'top_drawer_slide' axis [0, +1, 0] drives drawer into rear bulkhead"
+            "[VERIFICATION FAILED] Scene 'articulated_cabinet' | Composite Score: 0.52/1.00",
+            "Stage 1 — Topological & Static Geometric Violations:",
+            "  - [resting_interpenetration] cabinet_frame/left_panel <-> cabinet_door/door_panel: 15.0mm near (-0.268, -0.201, 0.337)",
+            "  - [resting_interpenetration] cabinet_frame/left_panel <-> upper_drawer/drawer_box: 15.0mm near (-0.268, 0.161, 0.622)",
+            "Stage 3 — Articulation & Workspace Traversability Violations:",
+            "  - Joint 'door_hinge' on 'cabinet_door' achieved 23.4% range ([-22.38, -0.14] deg vs [-95.0, 0.0] deg)",
+            "  - Joint 'drawer_slide' on 'upper_drawer' achieved 0.0% range ([0.00, 0.00] m vs [0.00, 0.30] m)"
           ].join("\n"),
-          patch: "// Waiting for Grok-4.7 diagnostic reasoning turn...",
-          sceneState: { doorOverlap: true, hingeAligned: false, drawerFixed: false, doorAngle: -0.32, drawerExt: -0.08 }
+          patch: "// Step 0 initial broken state — click 'Run Self-Heal' to step through repair patches",
+          sceneState: { doorOverlap: true, hingeAligned: false, drawerFixed: false, doorAngle: -0.32, drawerExt: 0.0 }
         },
         {
           iter: 1,
-          tag: "Turn 1 · Grok-4.7 Kinematic Pivot Patch",
-          score: "0.81",
+          tag: "Step 1 · Resting Clearance Resolved (mjcf:3b06ff1b5f)",
+          score: "0.92",
           tier: "warn",
           gates: [
-            { name: "1. Topology", status: "PASS (0.0 mm)", cls: "status-ok" },
-            { name: "2. Dynamics", status: "PASS (0.4 mJ)", cls: "status-ok" },
-            { name: "3. Affordance", status: "WARN (68% drawer)", cls: "status-mid" },
-            { name: "4. Rubric", status: "0.81 / 1.00", cls: "status-mid" }
+            { name: "1. Topology", status: "PASS (<= 2.0 mm)", cls: "status-ok" },
+            { name: "2. Dynamics", status: "PASS (Settled)", cls: "status-ok" },
+            { name: "3. Affordance", status: "FAIL (8.7% drawer)", cls: "status-mid" },
+            { name: "4. Rubric", status: "0.92 / 1.00", cls: "status-mid" }
           ],
           telemetry: [
-            "[TOPOLOGY_GATE] PASS — all resting narrow-phase clearances >= 0.0015 m",
-            "[AFFORDANCE_GATE] PASS — 'door_hinge' achieved -95.0 deg full sweep (100% coverage)",
-            "[AFFORDANCE_GATE] WARN — 'top_drawer_slide' inverted to [0, -1, 0], stops at 0.204 m / 0.300 m",
-            "  blocking_pair: ('drawer_front_lip', 'door_handle_ clearance_envelope')"
+            "[VERIFICATION FAILED] Scene 'articulated_cabinet' | Composite Score: 0.92/1.00",
+            "Stage 1 — PASS (all t=0 narrow-phase overlaps eliminated)",
+            "Stage 3 — Articulation & Workspace Traversability Violations:",
+            "  - Joint 'drawer_slide' on body 'upper_drawer' achieved only 8.7% range coverage",
+            "    ([0.00, 0.03] m vs target [0.00, 0.30] m). Blocked by contact with: cabinet_frame/back_panel."
           ].join("\n"),
           patch: JSON.stringify(
             {
-              model: "grok-4.7",
               patches: [
-                { target_type: "geom", name: "door_panel", fields: { params: [0.286, 0.012, 0.38] } },
-                { target_type: "joint", body: "door_leaf", fields: { pos: [-0.286, -0.012, 0.0], range_limits: [-95, 0] } },
-                { target_type: "joint", body: "top_drawer", fields: { axis: [0, -1, 0] } }
+                { target_type: "body", name: "cabinet_door", fields: { pos: [0.0, -0.24, 0.28] } },
+                { target_type: "geom", name: "door_panel", fields: { params: [0.255, 0.015, 0.235] } },
+                { target_type: "geom", name: "drawer_box", fields: { params: [0.24, 0.195, 0.095] } }
               ]
             },
             null,
             2
           ),
-          sceneState: { doorOverlap: false, hingeAligned: true, drawerFixed: false, doorAngle: -1.15, drawerExt: 0.17 }
+          sceneState: { doorOverlap: false, hingeAligned: false, drawerFixed: false, doorAngle: -0.95, drawerExt: -0.04 }
         },
         {
           iter: 2,
-          tag: "Turn 2 · Verified Sim-Ready MJCF & OpenUSD",
+          tag: "Step 2 · All 4 MuJoCo Gates Passed (mjcf:b683636a17)",
           score: "1.00",
           tier: "pass",
           gates: [
             { name: "1. Topology", status: "PASS (Manifold)", cls: "status-ok" },
-            { name: "2. Dynamics", status: "PASS (0.2 mJ)", cls: "status-ok" },
-            { name: "3. Affordance", status: "PASS (100% sweep)", cls: "status-ok" },
+            { name: "2. Dynamics", status: "PASS (Settled)", cls: "status-ok" },
+            { name: "3. Affordance", status: "PASS (>= 90% sweep)", cls: "status-ok" },
             { name: "4. Rubric", status: "1.00 / 1.00", cls: "status-ok" }
           ],
           telemetry: [
-            "[TOPOLOGY_GATE] PASS — 2-manifold watertight meshes, max penetration 0.0000 m",
-            "[DYNAMICS_GATE] PASS — 2.0s MuJoCo rollout settled (E_k = 1.9e-4 J, max tilt 0.04 deg)",
-            "[AFFORDANCE_GATE] PASS — door_hinge 100% (-95 deg), top_drawer_slide 100% (0.30 m)",
-            "[COMPILER] Exported deterministic MJCF + OpenUSD + GLB bundle (checksum sha256:9f41c8)"
+            "[VERIFICATION PASSED] Scene 'articulated_cabinet' passed all 4 deterministic gates (score=1.00).",
+            "Compiled MJCF XML sha256: b683636a17",
+            "Headless Blender build script ready: build_articulated_cabinet_bpy.py"
           ].join("\n"),
           patch: JSON.stringify(
             {
-              model: "grok-4.7",
               patches: [
-                { target_type: "body", name: "top_drawer", fields: { pos: [0.0, -0.018, 0.64] } },
-                { target_type: "joint", body: "top_drawer", fields: { range_limits: [0.0, 0.30], open_target: 0.30 } }
+                { target_type: "joint", body: "cabinet_door", fields: { pos: [-0.255, -0.015, 0.0] } },
+                { target_type: "joint", body: "upper_drawer", fields: { axis: [0.0, -1.0, 0.0] } }
               ]
             },
             null,
@@ -93,135 +94,137 @@
     },
 
     overhang_workbench: {
-      label: "overhang_workbench.scene.json",
+      label: "overhang_workbench",
       steps: [
         {
           iter: 0,
-          tag: "t = 0 · Open Mesh & Overhang Collapse",
+          tag: "Step 0 · Sunk Legs, Open Mesh & Collapse (mjcf:259834fb99)",
           score: "0.37",
           tier: "fail",
           gates: [
-            { name: "1. Topology", status: "FAIL (Non-manifold)", cls: "status-err" },
-            { name: "2. Dynamics", status: "FAIL (Tip-over)", cls: "status-err" },
-            { name: "3. Affordance", status: "PASS (Clear)", cls: "status-ok" },
+            { name: "1. Topology", status: "FAIL (-42.5 mm & open)", cls: "status-err" },
+            { name: "2. Dynamics", status: "FAIL (22.98 J / 78cm drop)", cls: "status-err" },
+            { name: "3. Affordance", status: "PASS (No joints)", cls: "status-ok" },
             { name: "4. Rubric", status: "0.37 / 1.00", cls: "status-err" }
           ],
           telemetry: [
-            "[TOPOLOGY_GATE] FAIL — geom 'oscilloscope_housing' open boundary edges = 4 (non-watertight)",
-            "[TOPOLOGY_GATE] FAIL — 4 support legs sunk -42.5 mm below floor plane z = 0.000 m",
-            "[DYNAMICS_GATE] FAIL — free-body 'precision_scope' CoM [0.54, 0.0, 0.84] outside tabletop",
-            "  support polygon [-0.45, +0.45]; instrument fell Δz = -0.78 m (tilt 89.4 deg)"
+            "[VERIFICATION FAILED] Scene 'overhang_workbench' | Composite Score: 0.37/1.00",
+            "Stage 1 — Topological & Static Geometric Violations:",
+            "  - [floor_interpenetration] workbench/leg_fl..leg_br: penetrates floor (z=0.000m) by 42.5mm (min_z=-0.0425m)",
+            "  - [non_manifold_or_open_mesh] sensor_mount/mount_wedge: Mesh is not watertight (open boundary edges)",
+            "Stage 2 — MuJoCo Dynamic Settling Violations (peak_KE=22.976J):",
+            "  - [kinetic_energy_spike] scene: Peak kinetic energy spiked to 22.98 J (limit 12.00 J)",
+            "  - [dynamic_prop_collapse] calibration_scope: vertical drop=78.0cm, tilt=180.0 deg"
           ].join("\n"),
-          patch: "// Waiting for Grok-4.7 diagnostic reasoning turn...",
+          patch: "// Step 0 initial broken state — click 'Run Self-Heal' to step through repair patches",
           sceneState: { sunkLegs: true, openMesh: true, scopeX: 0.78, tipped: true }
         },
         {
           iter: 1,
-          tag: "Turn 1 · Grok-4.7 Winding & Floor Alignment",
-          score: "0.74",
+          tag: "Step 1 · Manifold Closed & Floor Aligned (mjcf:b3387b4e4b)",
+          score: "0.72",
           tier: "warn",
           gates: [
             { name: "1. Topology", status: "PASS (Watertight)", cls: "status-ok" },
-            { name: "2. Dynamics", status: "WARN (22.4 deg tilt)", cls: "status-mid" },
-            { name: "3. Affordance", status: "PASS (Clear)", cls: "status-ok" },
-            { name: "4. Rubric", status: "0.74 / 1.00", cls: "status-mid" }
+            { name: "2. Dynamics", status: "FAIL (78.0 cm drop)", cls: "status-err" },
+            { name: "3. Affordance", status: "PASS", cls: "status-ok" },
+            { name: "4. Rubric", status: "0.72 / 1.00", cls: "status-mid" }
           ],
           telemetry: [
-            "[TOPOLOGY_GATE] PASS — closed procedural triangle winding (volume = 0.0142 m^3), legs at z = 0.000 m",
-            "[DYNAMICS_GATE] WARN — 'precision_scope' moved to x = +0.41 m; lateral perturbation induced",
-            "  22.4 deg rocking tilt (threshold <= 18.0 deg). Shift CoM deeper inside support margin."
+            "[VERIFICATION FAILED] Scene 'overhang_workbench' | Composite Score: 0.72/1.00",
+            "Stage 1 — PASS (mount_wedge manifold closed, all 4 legs aligned to z=0.000m)",
+            "Stage 2 — MuJoCo Dynamic Settling Violations (peak_KE=22.976J):",
+            "  - [dynamic_prop_collapse] calibration_scope: collapsed under gravity (pos=(0.570, -0.320, 0.840) -> (0.709, -0.331, 0.060))"
           ].join("\n"),
           patch: JSON.stringify(
             {
-              model: "grok-4.7",
               patches: [
-                { target_type: "geom", name: "oscilloscope_housing", fields: { close_manifold_caps: true } },
-                { target_type: "body", name: "workbench_root", fields: { pos: [0.0, 0.0, 0.0425] } },
-                { target_type: "body", name: "precision_scope", fields: { pos: [0.41, 0.0, 0.82] } }
+                { target_type: "geom", name: "mount_wedge", fields: { mesh_faces: [[0, 2, 1], [0, 1, 3], [0, 3, 2], [1, 2, 3]] } },
+                { target_type: "geom", name: "leg_fl", fields: { pos: [-0.48, -0.28, 0.3625] } },
+                { target_type: "geom", name: "leg_fr", fields: { pos: [0.48, -0.28, 0.3625] } },
+                { target_type: "geom", name: "leg_bl", fields: { pos: [-0.48, 0.28, 0.3625] } },
+                { target_type: "geom", name: "leg_br", fields: { pos: [0.48, 0.28, 0.3625] } }
               ]
             },
             null,
             2
           ),
-          sceneState: { sunkLegs: false, openMesh: false, scopeX: 0.44, tipped: false }
+          sceneState: { sunkLegs: false, openMesh: false, scopeX: 0.74, tipped: true }
         },
         {
           iter: 2,
-          tag: "Turn 2 · CoM Stabilized Under Perturbation",
+          tag: "Step 2 · CoM Settled in 2.0s Rollout (mjcf:13f83f2980)",
           score: "1.00",
           tier: "pass",
           gates: [
             { name: "1. Topology", status: "PASS (Watertight)", cls: "status-ok" },
-            { name: "2. Dynamics", status: "PASS (0.3 deg tilt)", cls: "status-ok" },
-            { name: "3. Affordance", status: "PASS (Clear)", cls: "status-ok" },
+            { name: "2. Dynamics", status: "PASS (<= 12 J, Stable)", cls: "status-ok" },
+            { name: "3. Affordance", status: "PASS", cls: "status-ok" },
             { name: "4. Rubric", status: "1.00 / 1.00", cls: "status-ok" }
           ],
           telemetry: [
-            "[TOPOLOGY_GATE] PASS — watertight 2-manifold, resting floor penetration 0.1 mm",
-            "[DYNAMICS_GATE] PASS — 2.0s gravity + 5N lateral impulse settled; E_k = 3.1e-4 J, drop 0.2 mm",
-            "[COMPILER] Exported deterministic MJCF + OpenUSD + GLB bundle (checksum sha256:4a80e2)"
+            "[VERIFICATION PASSED] Scene 'overhang_workbench' passed all 4 deterministic gates (score=1.00).",
+            "Compiled MJCF XML sha256: 13f83f2980",
+            "Headless Blender build script ready: build_overhang_workbench_bpy.py"
           ].join("\n"),
           patch: JSON.stringify(
             {
-              model: "grok-4.7",
               patches: [
-                { target_type: "body", name: "precision_scope", fields: { pos: [0.16, 0.0, 0.82], euler_deg: [0, 0, 0] } }
+                { target_type: "body", name: "calibration_scope", fields: { pos: [0.15, 0.0, 0.836] } }
               ]
             },
             null,
             2
           ),
-          sceneState: { sunkLegs: false, openMesh: false, scopeX: 0.14, tipped: false }
+          sceneState: { sunkLegs: false, openMesh: false, scopeX: 0.15, tipped: false }
         }
       ]
     },
 
     corridor_workcell: {
-      label: "corridor_workcell.scene.json",
+      label: "corridor_workcell",
       steps: [
         {
           iter: 0,
-          tag: "t = 0 · Gate Jamming & Blocked Robot A* Path",
+          tag: "Step 0 · Gate Blocked at 39.7% & A* Unreachable (mjcf:e12f96309f)",
           score: "0.76",
           tier: "fail",
           gates: [
-            { name: "1. Topology", status: "PASS (0.0 mm)", cls: "status-ok" },
-            { name: "2. Dynamics", status: "PASS (0.1 mJ)", cls: "status-ok" },
-            { name: "3. Affordance", status: "FAIL (A* blocked)", cls: "status-err" },
+            { name: "1. Topology", status: "PASS (<= 2.0 mm)", cls: "status-ok" },
+            { name: "2. Dynamics", status: "PASS (Settled)", cls: "status-ok" },
+            { name: "3. Affordance", status: "FAIL (39.7% & A* blocked)", cls: "status-err" },
             { name: "4. Rubric", status: "0.76 / 1.00", cls: "status-err" }
           ],
           telemetry: [
-            "[AFFORDANCE_GATE] FAIL — inward-swinging 'safety_gate' collided with 'pedestal_unit' at +34 deg / +90 deg",
-            "  actuation coverage = 37.8% (required >= 90.0%)",
-            "[AFFORDANCE_GATE] FAIL — 2.5D EDT-inflated A* (r_agent = 0.18 m) found NO collision-free path",
-            "  from waypoint [-0.90, 0.0] to [+0.90, 0.0]; narrowest bottleneck = 0.19 m (< 0.36 m diameter)"
+            "[VERIFICATION FAILED] Scene 'corridor_workcell' | Composite Score: 0.76/1.00",
+            "Stage 3 — Articulation & Workspace Traversability Violations:",
+            "  - Joint 'gate_hinge' on body 'safety_gate' achieved only 39.7% range coverage",
+            "    ([-1.52, 36.23] deg vs target [0.00, 95.00] deg). Blocked by: inner_equipment/equip_pedestal.",
+            "  - Traversability path (0.1, -0.85) -> (0.0, 0.85) unreachable. Obstructed by: inner_equipment, safety_gate"
           ].join("\n"),
-          patch: "// Waiting for Grok-4.7 diagnostic reasoning turn...",
+          patch: "// Step 0 initial broken state — click 'Run Self-Heal' to step through repair patches",
           sceneState: { repaired: false }
         },
         {
           iter: 1,
-          tag: "Turn 1 · Outward Swing & 2.5D A* Corridor Verified",
+          tag: "Step 1 · Obstacle Cleared & 2.5D A* Verified (mjcf:41dd9e79fb)",
           score: "1.00",
           tier: "pass",
           gates: [
-            { name: "1. Topology", status: "PASS (0.0 mm)", cls: "status-ok" },
-            { name: "2. Dynamics", status: "PASS (0.1 mJ)", cls: "status-ok" },
-            { name: "3. Affordance", status: "PASS (A* 0.54 m)", cls: "status-ok" },
+            { name: "1. Topology", status: "PASS (<= 2.0 mm)", cls: "status-ok" },
+            { name: "2. Dynamics", status: "PASS (Settled)", cls: "status-ok" },
+            { name: "3. Affordance", status: "PASS (Gate & A* clear)", cls: "status-ok" },
             { name: "4. Rubric", status: "1.00 / 1.00", cls: "status-ok" }
           ],
           telemetry: [
-            "[AFFORDANCE_GATE] PASS — 'safety_gate' reconfigured to outward swing [-90 deg, 0 deg], coverage = 100%",
-            "[AFFORDANCE_GATE] PASS — 'pedestal_unit' relocated behind partition bay [0.42, 0.68, 0.0]",
-            "[AFFORDANCE_GATE] PASS — 2.5D A* mobile-agent path verified (min clearance 0.54 m >= 2 * r_agent)",
-            "[COMPILER] Exported deterministic MJCF + OpenUSD + GLB bundle (checksum sha256:c17b39)"
+            "[VERIFICATION PASSED] Scene 'corridor_workcell' passed all 4 deterministic gates (score=1.00).",
+            "Compiled MJCF XML sha256: 41dd9e79fb",
+            "Headless Blender build script ready: build_corridor_workcell_bpy.py"
           ].join("\n"),
           patch: JSON.stringify(
             {
-              model: "grok-4.7",
               patches: [
-                { target_type: "body", name: "pedestal_unit", fields: { pos: [0.42, 0.68, 0.0] } },
-                { target_type: "joint", body: "safety_gate", fields: { range_limits: [-90, 0], open_target: -90 } }
+                { target_type: "body", name: "inner_equipment", fields: { pos: [-0.72, 0.36, 0.45] } }
               ]
             },
             null,
@@ -236,16 +239,41 @@
   let currentTaskKey = "articulated_cabinet";
   let currentStepIdx = 0;
   let playTimer = null;
+  let liveBackendInfo = null;
 
   const canvas = document.getElementById("sandbox-canvas");
   const ctx = canvas ? canvas.getContext("2d") : null;
   const labelEl = document.getElementById("viewport-scene-label");
   const scoreEl = document.getElementById("viewport-score-badge");
+  const backendBadgeEl = document.getElementById("backend-mode-label");
   const gateStripEl = document.getElementById("gate-strip");
   const telemetryEl = document.getElementById("oracle-telemetry-code");
   const patchEl = document.getElementById("grok-patch-code");
   const stepperEl = document.getElementById("iter-stepper");
   const runBtn = document.getElementById("btn-run-loop");
+
+  // Probe local/hosted FastAPI `/v1/health` if served via `axium-cloud serve`
+  function detectBackend() {
+    if (window.location.protocol === "file:") return;
+    fetch("/v1/health", { method: "GET" })
+      .then(function (r) {
+        if (!r.ok) throw new Error("static");
+        return r.json();
+      })
+      .then(function (info) {
+        if (info && info.service === "axium-cloud") {
+          liveBackendInfo = info;
+          if (backendBadgeEl) {
+            backendBadgeEl.textContent =
+              "Live FastAPI · MuJoCo " + info.mujoco_version + (info.grok_api_configured ? " · Grok Key Ready" : " · Reference Mode");
+            backendBadgeEl.style.color = "var(--status-pass)";
+          }
+        }
+      })
+      .catch(function () {
+        liveBackendInfo = null;
+      });
+  }
 
   function resizeCanvas() {
     if (!canvas || !ctx) return;
@@ -261,7 +289,6 @@
     const cx = w * 0.48;
     const cy = h * 0.54;
 
-    // Reference axes
     ctx.strokeStyle = "hsla(215, 14%, 25%, 0.6)";
     ctx.lineWidth = 1;
     ctx.beginPath();
@@ -269,7 +296,6 @@
     ctx.lineTo(w - 28, cy + 56);
     ctx.stroke();
 
-    // Cabinet carcass (top-down orthographic section)
     const boxW = 156;
     const boxD = 104;
     const left = cx - boxW / 2;
@@ -281,8 +307,7 @@
     ctx.fillRect(left, top, boxW, boxD);
     ctx.strokeRect(left, top, boxW, boxD);
 
-    // Drawer prismatic guide & body
-    const drawerW = 122;
+    const drawerW = st.doorOverlap ? 166 : 134;
     const drawerD = 68;
     const extPx = st.drawerExt * 135;
     const dLeft = cx - drawerW / 2;
@@ -294,10 +319,9 @@
     ctx.fillRect(dLeft, dTop, drawerW, drawerD);
     ctx.strokeRect(dLeft, dTop, drawerW, drawerD);
 
-    // Articulated Door Leaf & Hinge Pivot
-    const hingeX = st.hingeAligned ? left + 2 : left + 28;
-    const hingeY = top + boxD;
-    const doorLen = st.doorOverlap ? 164 : 150;
+    const hingeX = st.hingeAligned ? left + 4 : cx;
+    const hingeY = top + boxD + (st.doorOverlap ? -4 : 4);
+    const doorLen = st.doorOverlap ? 168 : 146;
 
     ctx.save();
     ctx.translate(hingeX, hingeY);
@@ -305,33 +329,23 @@
     ctx.fillStyle = st.doorOverlap ? "hsla(4, 78%, 61%, 0.25)" : "hsla(154, 62%, 50%, 0.22)";
     ctx.strokeStyle = st.doorOverlap ? "hsl(4, 78%, 61%)" : "hsl(154, 62%, 50%)";
     ctx.lineWidth = 2.2;
-    ctx.fillRect(0, -5, doorLen, 10);
-    ctx.strokeRect(0, -5, doorLen, 10);
+    const startX = st.hingeAligned ? 0 : -doorLen / 2;
+    ctx.fillRect(startX, -5, doorLen, 10);
+    ctx.strokeRect(startX, -5, doorLen, 10);
     ctx.restore();
 
-    // Hinge pivot marker
     ctx.beginPath();
     ctx.arc(hingeX, hingeY, 5, 0, Math.PI * 2);
     ctx.fillStyle = st.hingeAligned ? "hsl(154, 62%, 50%)" : "hsl(4, 78%, 61%)";
     ctx.fill();
 
-    if (st.doorOverlap) {
-      ctx.beginPath();
-      ctx.arc(left + 14, hingeY - 2, 16, 0, Math.PI * 2);
-      ctx.strokeStyle = "hsl(4, 78%, 61%)";
-      ctx.setLineDash([4, 3]);
-      ctx.stroke();
-      ctx.setLineDash([]);
-    }
-
-    drawAnnotations(w, h, "ORTHO TOP-DOWN (XY) · MJCF JOINT SWEEP", tier === "pass" ? "CLEARANCE VERIFIED" : "COLLISION WITNESS");
+    drawAnnotations(w, h, "ORTHO TOP-DOWN (XY) · MJCF JOINT SWEEP", tier === "pass" ? "SCORE 1.00 · PASS" : "VIOLATION ACTIVE");
   }
 
   function drawWorkbench(w, h, st, tier) {
     const floorY = h * 0.76;
     const cx = w * 0.48;
 
-    // Ground plane z = 0
     ctx.strokeStyle = "hsl(215, 14%, 32%)";
     ctx.lineWidth = 1.5;
     ctx.beginPath();
@@ -348,11 +362,9 @@
     const tableW = 190;
     const left = cx - tableW / 2;
 
-    // Support polygon shading
     ctx.fillStyle = "hsla(199, 86%, 60%, 0.06)";
     ctx.fillRect(left + 10, tableTopY - 56, tableW - 20, 56);
 
-    // Legs
     ctx.fillStyle = st.sunkLegs ? "hsla(4, 78%, 61%, 0.25)" : "hsl(216, 16%, 18%)";
     ctx.strokeStyle = st.sunkLegs ? "hsl(4, 78%, 61%)" : "hsl(215, 14%, 40%)";
     ctx.lineWidth = 1.8;
@@ -361,42 +373,38 @@
     ctx.fillRect(left + tableW - 22, tableTopY + 10, 12, 86);
     ctx.strokeRect(left + tableW - 22, tableTopY + 10, 12, 86);
 
-    // Tabletop
     ctx.fillStyle = "hsl(216, 18%, 14%)";
     ctx.strokeStyle = "hsl(215, 14%, 42%)";
     ctx.fillRect(left, tableTopY, tableW, 11);
     ctx.strokeRect(left, tableTopY, tableW, 11);
 
-    // Free-body Precision Scope
     const scopeX = cx + st.scopeX * 125;
-    const scopeY = st.tipped ? tableTopY + 22 : tableTopY - 34;
+    const scopeY = st.tipped ? floorY - 26 : tableTopY - 34;
 
     ctx.save();
     ctx.translate(scopeX, scopeY);
-    if (st.tipped) ctx.rotate(0.68);
+    if (st.tipped) ctx.rotate(Math.PI);
     ctx.fillStyle = tier === "pass" ? "hsla(154, 62%, 50%, 0.2)" : "hsla(37, 88%, 58%, 0.2)";
     ctx.strokeStyle = st.openMesh ? "hsl(4, 78%, 61%)" : tier === "pass" ? "hsl(154, 62%, 50%)" : "hsl(37, 88%, 58%)";
     ctx.lineWidth = 2;
     if (st.openMesh) ctx.setLineDash([5, 3]);
-    ctx.fillRect(-26, 0, 52, 34);
-    ctx.strokeRect(-26, 0, 52, 34);
+    ctx.fillRect(-26, -17, 52, 34);
+    ctx.strokeRect(-26, -17, 52, 34);
     ctx.setLineDash([]);
 
-    // CoM vector
     ctx.beginPath();
-    ctx.arc(0, 17, 3.5, 0, Math.PI * 2);
+    ctx.arc(0, 0, 3.5, 0, Math.PI * 2);
     ctx.fillStyle = tier === "pass" ? "hsl(154, 62%, 50%)" : "hsl(4, 78%, 61%)";
     ctx.fill();
     ctx.restore();
 
-    drawAnnotations(w, h, "ORTHO SIDE (XZ) · 2.0s GRAVITY ROLLOUT", tier === "pass" ? "CoM STABLE" : "OVERHANG / FLOOR PENETRATION");
+    drawAnnotations(w, h, "ORTHO SIDE (XZ) · 2.0s GRAVITY ROLLOUT", tier === "pass" ? "SCORE 1.00 · CoM STABLE" : "DROP 78.0 cm / 22.98 J");
   }
 
   function drawCorridor(w, h, st, tier) {
     const cy = h * 0.56;
     const cx = w * 0.5;
 
-    // Corridor walls
     ctx.strokeStyle = "hsl(215, 14%, 34%)";
     ctx.lineWidth = 2;
     ctx.beginPath();
@@ -408,19 +416,17 @@
     ctx.lineTo(w - 36, cy + 52);
     ctx.stroke();
 
-    // Equipment Pedestal
-    const pedX = st.repaired ? cx + 62 : cx + 14;
-    const pedY = st.repaired ? cy - 88 : cy - 18;
+    const pedX = st.repaired ? cx - 92 : cx + 14;
+    const pedY = st.repaired ? cy - 84 : cy - 18;
     ctx.fillStyle = st.repaired ? "hsla(199, 86%, 60%, 0.16)" : "hsla(4, 78%, 61%, 0.24)";
     ctx.strokeStyle = st.repaired ? "hsl(199, 86%, 60%)" : "hsl(4, 78%, 61%)";
     ctx.lineWidth = 1.8;
     ctx.fillRect(pedX - 18, pedY - 18, 36, 36);
     ctx.strokeRect(pedX - 18, pedY - 18, 36, 36);
 
-    // Safety Gate Leaf
     ctx.save();
     ctx.translate(cx - 26, cy - 52);
-    ctx.rotate(st.repaired ? -1.35 : 0.62);
+    ctx.rotate(st.repaired ? 1.48 : 0.62);
     ctx.strokeStyle = st.repaired ? "hsl(154, 62%, 50%)" : "hsl(4, 78%, 61%)";
     ctx.lineWidth = 4;
     ctx.beginPath();
@@ -429,7 +435,6 @@
     ctx.stroke();
     ctx.restore();
 
-    // 2.5D A* Mobile Agent Trajectory
     ctx.beginPath();
     ctx.moveTo(54, cy + 4);
     if (st.repaired) {
@@ -444,14 +449,13 @@
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Robot footprint circle
     ctx.beginPath();
     ctx.arc(st.repaired ? w - 68 : cx - 26, cy + 4, 15, 0, Math.PI * 2);
     ctx.fillStyle = st.repaired ? "hsla(154, 62%, 50%, 0.2)" : "hsla(4, 78%, 61%, 0.2)";
     ctx.fill();
     ctx.stroke();
 
-    drawAnnotations(w, h, "2.5D VOLUMETRIC A* · r_agent = 0.18 m", tier === "pass" ? "PATH CLEAR (0.54 m)" : "CORRIDOR BLOCKED");
+    drawAnnotations(w, h, "2.5D VOLUMETRIC A* · r_agent = 0.18 m", tier === "pass" ? "SCORE 1.00 · PATH CLEAR" : "39.7% GATE / BLOCKED");
   }
 
   function drawAnnotations(w, h, topLeft, bottomRight) {
@@ -493,7 +497,7 @@
     }
 
     if (scoreEl) {
-      scoreEl.textContent = "Rubric: " + step.score;
+      scoreEl.textContent = "Score: " + step.score;
       scoreEl.className = "score-readout " + (step.tier === "pass" ? "is-pass" : step.tier === "warn" ? "is-warn" : "is-fail");
     }
 
@@ -517,7 +521,7 @@
       stepperEl.innerHTML = task.steps
         .map(function (s, idx) {
           const active = idx === currentStepIdx ? " active" : "";
-          const label = idx === 0 ? "t=0 Broken" : idx === task.steps.length - 1 ? "Verified" : "Turn " + idx;
+          const label = idx === 0 ? "t=0 Broken" : idx === task.steps.length - 1 ? "Verified" : "Step " + idx;
           return '<button type="button" class="iter-btn' + active + '" data-step="' + idx + '">' + label + "</button>";
         })
         .join("");
@@ -544,16 +548,47 @@
       playTimer = null;
     }
     if (runBtn) {
-      runBtn.textContent = "Run Grok-4.7 Self-Heal";
+      runBtn.textContent = liveBackendInfo ? "Run Live /v1/heal" : "Replay Repair Trace";
     }
   }
 
   function runSelfHealAnimation() {
     stopPlayback();
     const task = TASKS[currentTaskKey];
+
+    // If connected to a live `axium-cloud serve` FastAPI process, call POST /v1/heal directly!
+    if (liveBackendInfo) {
+      if (runBtn) runBtn.textContent = "Calling POST /v1/heal...";
+      const mode = liveBackendInfo.grok_api_configured ? "grok" : "reference";
+      fetch("/v1/heal", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ task_id: currentTaskKey, mode: mode, model: "grok-4.7", max_iterations: 6 })
+      })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          currentStepIdx = task.steps.length - 1;
+          renderSandbox();
+          if (telemetryEl && data.result) {
+            telemetryEl.textContent =
+              "[LIVE FASTAPI /v1/heal · " + data.provider + " · " + data.elapsed_ms + " ms]\n" +
+              "initial_score=" + data.result.initial_score + " -> final_score=" + data.result.final_score +
+              " | converged=" + data.result.converged + " | mjcf_sha256=" + data.mjcf_sha256;
+          }
+          if (patchEl && data.result && data.result.traces) {
+            patchEl.textContent = JSON.stringify(data.result.traces, null, 2);
+          }
+          stopPlayback();
+        })
+        .catch(function () {
+          stopPlayback();
+        });
+      return;
+    }
+
     currentStepIdx = 0;
     renderSandbox();
-    if (runBtn) runBtn.textContent = "Healing Scene...";
+    if (runBtn) runBtn.textContent = "Stepping Trace...";
 
     playTimer = setInterval(function () {
       if (currentStepIdx < task.steps.length - 1) {
@@ -580,7 +615,7 @@
 
   window.addEventListener("resize", resizeCanvas);
 
-  // Modal Setup for Cloud API / Private Beta Provisioning
+  // Modal Setup for Early Design-Partner Beta Request
   const modal = document.getElementById("api-access-modal");
   const openModalBtns = document.querySelectorAll("[data-open-modal]");
   const closeModalBtn = document.getElementById("modal-close-btn");
@@ -616,32 +651,29 @@
       e.preventDefault();
       const email = (document.getElementById("field-email") || {}).value || "";
       const company = (document.getElementById("field-company") || {}).value || "";
-      const tier = (tierSelect || {}).value || "Cloud Pro ($49/mo)";
+      const tier = (tierSelect || {}).value || "Hosted API Private Beta";
       const workload = (document.getElementById("field-workload") || {}).value || "";
 
-      const reqId = "AXM-" + Math.floor(100000 + Math.random() * 900000);
+      const subject = encodeURIComponent("[Axium Hosted Beta Request] " + company + " (" + tier + ")");
+      const body = encodeURIComponent(
+        "Work Email: " + email + "\nTeam / Lab: " + company + "\nTrack: " + tier + "\nUse Case: " + workload
+      );
       if (statusBox) {
-        const subject = encodeURIComponent("[Axium Cloud Beta " + reqId + "] " + company + " — " + tier);
-        const body = encodeURIComponent(
-          "Work Email: " + email + "\nCompany: " + company + "\nPlan: " + tier + "\nTarget Pipeline: " + workload
-        );
         statusBox.innerHTML =
-          "Provisioning ticket <strong>" +
-          reqId +
-          "</strong> queued for <strong>" +
+          "Draft prepared for <strong>" +
           email.replace(/[<>&"]/g, "") +
-          '</strong>. For priority onboarding, <a href="mailto:yaozhe@axiumspatial.com?subject=' +
+          '</strong>. Since this static portal runs without user-tracking databases, click to <a href="mailto:yaozhe@axiumspatial.com?subject=' +
           subject +
           "&body=" +
           body +
-          '" style="text-decoration:underline;font-weight:600;">confirm via workspace email &rarr;</a>';
+          '" style="text-decoration:underline;font-weight:600;">send your beta request email directly to yaozhe@axiumspatial.com &rarr;</a>';
         statusBox.classList.add("visible");
       }
     });
   }
 
-  // Initial mount
   setTimeout(function () {
+    detectBackend();
     renderSandbox();
     resizeCanvas();
   }, 30);
